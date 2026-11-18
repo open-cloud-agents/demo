@@ -1,0 +1,38 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "Renovate configuration for Open Cloud Agents interactive demo sandbox",
+  "extends": [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits"
+  ],
+  "timezone": "Etc/UTC",
+  "schedule": ["every weekday"],
+  "assignees": ["Ibrahimng"],
+  "labels": ["dependencies", "automated"],
+  "packageRules": [
+    {
+      "description": "Group minor and patch GitHub Actions updates",
+      "matchManagers": ["github-actions"],
+      "commitMessagePrefix": "ci(deps):",
+      "groupName": "github-actions-minor-patch",
+      "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "description": "Group Terraform, Docker, and scenario dependencies",
+      "matchManagers": ["terraform", "terraform-version", "docker-compose"],
+      "commitMessagePrefix": "chore(deps):",
+      "groupName": "demo-scenario-deps",
+      "matchUpdateTypes": ["minor", "patch"]
+    },
+    {
+      "description": "Immediate security and vulnerability updates",
+      "matchPackagePatterns": ["*"],
+      "matchCurrentVersion": "!/^0/",
+      "isVulnerability": true,
+      "schedule": ["at any time"],
+      "labels": ["security", "dependencies"],
+      "assignees": ["Ibrahimng"]
+    }
+  ]
+}
