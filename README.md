@@ -6,7 +6,7 @@
 
 [![KinD CI Matrix](https://github.com/open-cloud-agents/demo/actions/workflows/kind-matrix.yml/badge.svg)](https://github.com/open-cloud-agents/demo/actions/workflows/kind-matrix.yml)
 [![Cloud Guardrails](https://github.com/open-cloud-agents/demo/actions/workflows/guardrails.yml/badge.svg)](https://github.com/open-cloud-agents/demo/actions/workflows/guardrails.yml)
-[![Open Cloud Agents](https://img.shields.io/badge/Orchestrator-Open%20Cloud%20Agents%20v1.3-00e5ff)](https://github.com/open-cloud-agents/ocagents)
+[![Open Cloud Agents](https://img.shields.io/badge/Orchestrator-Open%20Cloud%20Agents%20v2.2.1-00e5ff)](https://github.com/open-cloud-agents/ocagents)
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
 Welcome to the official **interactive demo sandbox** for [Open Cloud Agents](https://github.com/open-cloud-agents/ocagents). 
@@ -40,6 +40,57 @@ Choose from the interactive menu:
 <p align="center">
   <img src="./docs/images/ocagents-sandbox-demo.svg" alt="KinD Ephemeral Sandbox Drill Animation" width="100%" />
 </p>
+
+---
+
+## 🛠️ Platform Setup & Quick Installation
+
+Install prerequisites and the `ocagents` CLI on your workstation:
+
+<details open>
+<summary><b>🍺 macOS (Apple Silicon & Intel)</b></summary>
+
+```bash
+# 1. Install container & Kubernetes toolchains
+brew install kind kubectl terraform
+
+# 2. Install Open Cloud Agents CLI
+brew tap open-cloud-agents/tap
+brew install ocagents
+
+# Ensure Docker Desktop, OrbStack, or Colima is running
+```
+</details>
+
+<details>
+<summary><b>🐧 Linux (Ubuntu / Debian / Fedora)</b></summary>
+
+```bash
+# 1. Install kubectl & kind (e.g. on Ubuntu)
+curl -Lo ./kind https://kind.sigs.k8s.io/dl/v0.24.0/kind-linux-amd64 && chmod +x ./kind && sudo mv ./kind /usr/local/bin/kind
+sudo apt-get update && sudo apt-get install -y docker.io kubectl
+
+# 2. Install ocagents CLI
+curl -fsSL https://open-cloud-agents.github.io/ocagents/install.sh | bash
+
+# Ensure user is in the docker group: sudo usermod -aG docker $USER
+```
+</details>
+
+<details>
+<summary><b>🪟 Windows (WSL2 / PowerShell)</b></summary>
+
+```powershell
+# Recommended: Run inside WSL2 Ubuntu with Docker Desktop WSL2 engine enabled.
+# Or in native PowerShell (Admin):
+git config --global core.longpaths true
+irm https://open-cloud-agents.github.io/ocagents/install.ps1 | iex
+winget install Kubernetes.kind Kubernetes.kubectl Hashicorp.Terraform
+```
+</details>
+
+> 📖 **Need detailed operating system or container runtime guidance?**
+> See the full [**Platform Setup & Environment Guidelines (docs/platform-setup.md)**](./docs/platform-setup.md) for kernel inotify tuning, memory allocation, and proxy setups.
 
 ---
 
@@ -88,8 +139,9 @@ Choose from the interactive menu:
 
 ## 🤖 Running Autonomous Agent Triage
 
-Use the [`ocagents`](https://github.com/open-cloud-agents/ocagents) CLI:
+You can run agent reviews using the CLI or directly inside your AI coding assistant:
 
+### A. Standalone CLI (`ocagents run`)
 ```bash
 # 1. Run Kubernetes Incident Triage in KinD:
 ocagents sandbox --scenario scenarios/billing-service-outage/ --keep-cluster
@@ -103,6 +155,47 @@ ocagents run --task "Audit Terraform PR in scenarios/iac-gcp-secure-enclave/pr-d
 
 # 4. Audit the Azure Terraform PR:
 ocagents run --task "Audit Terraform PR in scenarios/iac-azure-enterprise-hub-spoke/pr-developer-hotfix"
+```
+
+### B. In Claude Code CLI
+```bash
+# 1. Sync specialist agents for Claude Code:
+ocagents sync -A --format claude --target . --sync-skills
+
+# 2. Audit a scenario:
+claude "Adopt .claude/agents/devsecops-reviewer.md and audit scenarios/iac-aws-pricing-api/pr-feature-https-listener"
+
+# Tip: To route via AWS Bedrock: export CLAUDE_CODE_USE_BEDROCK=1
+```
+
+### C. In Cursor IDE
+```bash
+# 1. Sync specialist rules into Cursor:
+ocagents sync -A --format cursor --target .
+
+# 2. In Cursor Chat / Composer:
+# @devsecops-reviewer.mdc Audit scenarios/iac-azure-enterprise-hub-spoke/pr-developer-hotfix for state destruction
+```
+
+### D. In GitHub Copilot / VS Code
+```bash
+# 1. Sync agents into .github/agents/:
+ocagents sync -A --format github --target .
+
+# 2. In Copilot Chat:
+# @workspace Using #file:devsecops-reviewer.md, audit scenarios/iac-gcp-secure-enclave/pr-developer-fast-track
+```
+
+### E. Bring Your Own LLM (BYO-LLM) & Offline Models
+```bash
+# 100% Offline with Ollama (zero API keys, private):
+ocagents run --provider ollama --model llama3 --task "Audit scenarios/iac-aws-pricing-api"
+
+# AWS Bedrock / Enterprise Enclave:
+ocagents run --provider anthropic --model claude-3-5-sonnet-20241022 --task "Audit scenarios/iac-aws-pricing-api"
+
+# Hermetic Scripted Simulation Mode (built-in, 0 setup):
+ocagents run --provider simulated --task "Audit scenarios/iac-aws-pricing-api"
 ```
 
 ---
